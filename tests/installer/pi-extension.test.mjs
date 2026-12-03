@@ -106,3 +106,12 @@ test('session_start writes the flag so it matches the injected mode', async () =
   assert.equal(fs.readFileSync(flag, 'utf8'), 'full');
 });
 
+
+test('skips injection when the prompt already carries the same level (AGENTS.md copy)', async () => {
+  const { default: ext } = await import(extUrl);
+  const reg = load(ext);
+  const header = (await reg.on.before_agent_start({})).systemPrompt.split('\n')[0];
+  assert.equal(await reg.on.before_agent_start({ systemPrompt: `BASE\n${header}\nrules` }), undefined);
+  const other = await reg.on.before_agent_start({ systemPrompt: 'BASE\nTLDR MODE ACTIVE — level: some-other-level' });
+  assert.match(other.systemPrompt, new RegExp(header));
+});

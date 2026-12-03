@@ -88,7 +88,10 @@ export default function tldrExtension(pi) {
   // The actual injection. Append so we never clobber Pi's own system prompt.
   pi.on('before_agent_start', async (event) => {
     if (!mode || mode === 'off') return;
+    const text = instructions.getInstructions(mode);
+    // An AGENTS.md that already carries this level's ruleset makes a second copy pure token cost.
+    if (event?.systemPrompt?.includes(text.split('\n')[0])) return;
     const base = event?.systemPrompt ? `${event.systemPrompt}\n\n` : '';
-    return { systemPrompt: `${base}${instructions.getInstructions(mode)}` };
+    return { systemPrompt: `${base}${text}` };
   });
 }
